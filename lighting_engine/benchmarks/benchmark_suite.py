@@ -120,10 +120,14 @@ class BenchmarkSuite:
             p99_total = float(np.percentile(latencies, 99))
             fps = float(1000.0 / avg_total) if avg_total > 0 else 0.0
 
+            precision_label = "FP16" if system_info.get("fp16_supported", False) else "FP32"
+            vram_usage_mb = system_info.get("vram_mb", 0.0)
+
             backend_result = {
                 "backend": backend_name,
                 "benchmark_mode": benchmark_mode,
                 "resolution": f"{w}x{h}",
+                "precision": precision_label,
                 "warmup_frames": warmup_frames,
                 "steady_frames": steady_frames,
                 "warmup_total_ms": round(warmup_ms, 2),
@@ -135,6 +139,7 @@ class BenchmarkSuite:
                 "perception_ms": round(float(np.mean(perception_times)), 2),
                 "relighting_ms": round(float(np.mean(relighting_times)), 2),
                 "compositing_ms": round(float(np.mean(compositing_times)), 2),
+                "vram_usage_mb": vram_usage_mb,
                 "light_update_response_ms": round(light_update_response_ms, 2)
             }
             results.append(backend_result)

@@ -59,3 +59,4 @@
 - [x] Pluggable backend architecture benchmarked across 3 backends.
 - [x] Bounded queues with stale frame dropping implemented.
 - [x] Benchmark reports exported to JSON and CSV (`benchmark_reports/benchmark_summary.json`, `benchmark_summary.csv`).
+- [x] Complete test suite passing: 21 unit and integration tests across core, perception, backends, pipeline, and benchmark modules (`python3 -m pytest tests/`).
