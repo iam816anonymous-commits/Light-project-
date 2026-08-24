@@ -61,14 +61,15 @@ class ROIProcessor:
             interpolation=cv2.INTER_CUBIC
         )
 
-        # Smooth residual transitions at crop boundaries with feathering mask
-        feather_mask = np.ones((crop_h, crop_w, 1), dtype=np.float32)
+        # Create smooth feathered transition mask at crop borders
+        feather_mask = np.ones((crop_h, crop_w), dtype=np.float32)
         pad = int(min(crop_h, crop_w) * 0.05)
         if pad > 0:
-            cv2.rectangle(feather_mask, (0, 0), (crop_w, crop_h), 0.0, pad * 2)
-            feather_mask = cv2.GaussianBlur(feather_mask, (pad * 2 + 1, pad * 2 + 1), 0)
-            if len(feather_mask.shape) == 2:
-                feather_mask = feather_mask[..., None]
+            feather_mask[:pad, :] *= np.linspace(0.0, 1.0, pad)[:, None]
+            feather_mask[-pad:, :] *= np.linspace(1.0, 0.0, pad)[:, None]
+            feather_mask[:, :pad] *= np.linspace(0.0, 1.0, pad)[None, :]
+            feather_mask[:, -pad:] *= np.linspace(1.0, 0.0, pad)[None, :]
+        feather_mask = feather_mask[..., None]
 
         # Apply lighting residual to high-resolution original image
         full_res_roi_float = roi_crop.astype(np.float32)

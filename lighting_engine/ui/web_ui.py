@@ -55,12 +55,14 @@ def generate_mjpeg_frames():
     frame_id = 0
     while True:
         frame_id += 1
-        # Synthetic camera test frame (upper body / portrait silhouette)
+        # Synthetic camera test frame (bright studio background + upper body portrait)
         h, w = 720, 1280
-        frame = np.ones((h, w, 3), dtype=np.uint8) * 120
-        # Draw face / torso simulation
-        cv2.ellipse(frame, (w // 2, h // 2 - 50), (120, 160), 0, 0, 360, (210, 175, 150), -1)
-        cv2.rectangle(frame, (w // 2 - 200, h // 2 + 100), (w // 2 + 200, h), (50, 70, 100), -1)
+        frame = np.ones((h, w, 3), dtype=np.uint8) * 180
+        # Draw torso and face
+        cv2.rectangle(frame, (w // 2 - 220, h // 2 + 50), (w // 2 + 220, h), (90, 110, 140), -1)
+        cv2.ellipse(frame, (w // 2, h // 2 - 70), (140, 180), 0, 0, 360, (220, 185, 160), -1)
+        # Hair
+        cv2.ellipse(frame, (w // 2, h // 2 - 130), (150, 100), 0, 180, 360, (40, 30, 20), -1)
 
         output = pipeline.process_single_frame(frame_id, frame)
         ret, jpeg = cv2.imencode('.jpg', cv2.cvtColor(output, cv2.COLOR_RGB2BGR))

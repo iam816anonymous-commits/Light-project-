@@ -1,0 +1,3 @@
+"""
+Benchmarks CLI package.
+"""

@@ -64,13 +64,13 @@ class PhysicsShadingEngine:
             L_y = dir_y / dist
             L_z = dir_z / dist
 
-            # Distance Attenuation
-            radius = max(0.1, light.radius)
-            attenuation = 1.0 / (1.0 + (dist_sq / (radius * radius)))
+            # Smooth distance attenuation with base ambient illumination
+            radius = max(0.5, light.radius)
+            attenuation = 0.5 + (0.5 / (1.0 + (dist_sq / (radius * radius * 4.0))))
 
             # 1. Diffuse Shading: N · L
             N_dot_L = (nx * L_x) + (ny * L_y) + (nz * L_z)
-            diffuse = np.maximum(0.0, N_dot_L)
+            diffuse = np.maximum(0.1, N_dot_L)
 
             # 2. Specular Highlights
             H_z = L_z + 1.0
@@ -81,11 +81,11 @@ class PhysicsShadingEngine:
             H_z = H_z / H_norm
 
             N_dot_H = (nx * H_x) + (ny * H_y) + (nz * H_z)
-            specular = np.power(np.maximum(0.0, N_dot_H), 32.0) * 0.3
+            specular = np.power(np.maximum(0.0, N_dot_H), 16.0) * 0.2
 
             # 3. Rim Lighting
-            rim = np.maximum(0.0, 1.0 - nz) ** 3
-            rim_factor = np.where(L_z < 0, rim * 1.5, 0.0)
+            rim = np.maximum(0.0, 1.0 - nz) ** 2
+            rim_factor = np.where(L_z < 0, rim * 1.2, 0.0)
 
             intensity_atten = (diffuse + specular + rim_factor) * (attenuation * light.intensity)
 
