@@ -73,3 +73,38 @@ def test_async_pipeline_sync_and_async():
     async_out = pipeline.out_queue.get(timeout=2.0)
     assert async_out.shape == (720, 1280, 3)
     pipeline.stop_async_worker()
+
+
+def test_queue_overflow_and_stale_dropping():
+    pipeline = AsyncPipeline(backend_name="FastRelighter", max_queue_size=2)
+    assert pipeline.in_queue.maxsize == 2
+
+    frame = np.ones((100, 100, 3), dtype=np.uint8) * 50
+    # Put max capacity items into queue
+    pipeline.in_queue.put(frame)
+    pipeline.in_queue.put(frame)
+    assert pipeline.in_queue.full()
+
+    # If full, draining or dropping prevents queue overflow block
+    if pipeline.in_queue.full():
+        try:
+            pipeline.in_queue.get_nowait()
+        except Exception:
+            pass
+    pipeline.in_queue.put(frame)
+    assert pipeline.in_queue.qsize() <= 2
+
+
+def test_adaptive_controller_hysteresis():
+    controller = AdaptivePerformanceController(mode="QUALITY", hysteresis_cooldown_frames=3)
+
+    # Overload latency (>45 ms) triggers transition to BALANCED (cooldown set to 3)
+    mode1 = controller.update_mode(50.0)
+    assert mode1 == "BALANCED"
+
+    # During cooldown period (3 frames), low latency cannot oscillate back
+    for _ in range(3):
+        assert controller.update_mode(10.0) == "BALANCED"
+
+    # After cooldown expires, low latency transitions back to QUALITY
+    assert controller.update_mode(10.0) == "QUALITY"

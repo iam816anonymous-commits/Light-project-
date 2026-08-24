@@ -59,7 +59,7 @@ class AsyncPipeline:
     Real-Time AI Virtual Lighting Pipeline with async capture/processing queues and frame scheduling.
     """
 
-    def __init__(self, backend_name: str = "FastRelighter", performance_mode: str = "BALANCED") -> None:
+    def __init__(self, backend_name: str = "FastRelighter", performance_mode: str = "BALANCED", max_queue_size: int = 2) -> None:
         self.lighting_engine = LightingEngine()
         self.perf_controller = AdaptivePerformanceController(mode=performance_mode)
 
@@ -89,8 +89,8 @@ class AsyncPipeline:
         self.scene_state = SceneState()
         self.mode: str = "relit"  # "original" or "relit"
 
-        self.in_queue: queue.Queue = queue.Queue(maxsize=2)  # Bounded to prevent latency growth
-        self.out_queue: queue.Queue = queue.Queue(maxsize=2)
+        self.in_queue: queue.Queue = queue.Queue(maxsize=max_queue_size)  # Bounded to prevent latency growth
+        self.out_queue: queue.Queue = queue.Queue(maxsize=max_queue_size)
 
         self._worker_thread: Optional[threading.Thread] = None
 

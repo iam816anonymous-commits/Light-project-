@@ -60,3 +60,28 @@ def test_quality_test_suite_execution():
         dir_res = results["results"][scenario1][dir_name]
         assert "mean_residual_change" in dir_res
         assert "directional_response_pass" in dir_res
+
+
+def test_gpu_availability_graceful_skip():
+    import torch
+    sys_info = get_system_diagnostics()
+    if not torch.cuda.is_available():
+        assert sys_info["cuda_available"] is False
+        assert "CPU" in sys_info["gpu_name"] or "No CUDA GPU" in sys_info["gpu_name"]
+    else:
+        assert sys_info["cuda_available"] is True
+
+
+def test_interactive_light_response_metric(tmp_path):
+    output_dir = str(tmp_path / "light_response_test")
+    suite = BenchmarkSuite(output_dir=output_dir)
+    report = suite.run_benchmark(
+        backends=["FastRelighter"],
+        warmup_frames=1,
+        steady_frames=2,
+        resolution=(240, 320)
+    )
+    bench = report["benchmarks"][0]
+    assert "light_update_response_ms" in bench
+    assert isinstance(bench["light_update_response_ms"], float)
+    assert bench["light_update_response_ms"] > 0.0
